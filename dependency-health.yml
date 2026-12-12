@@ -10,8 +10,19 @@ dependencies:
     decision: upgrade
     advisories: []
     tracking-issue: https://github.com/ElevenID/marty-authenticator/issues/25
-    review-after: 2026-12-01
-    rationale: Rechecked 2026-11-16 against upstream main dd5055571a1f8cddcaae714e54d3f6c347e50ec5 (13.0.2 changelog), Google's repository2-3.xml, android/app/build.gradle and both camera permission consumers. Android 37.0 through 37.2 are published, but this application still compiles against SDK 36. Version 13 requires SDK 37 and changes permanentlyDenied detection to a request-driven flow. QRScannerView requests permission, while DocumentView still checks isPermanentlyDenied before opening it. Retain 12.0.3 until the SDK and permission behavior migration are validated together in issue 25; SDK publication alone no longer blocks that work. Re-review by December 1; this decision does not qualify the upgrade or waive dependency checks.
+    review-after: 2026-12-26
+    rationale: >-
+      Re-reviewed 2026-12-12. Pub publishes permission_handler 13.1.1 and
+      permission_handler_android 14.2.1. Its Android build uses compileSdk 37.
+      Google's stable SDK metadata lists Android 37.0, 37.1, and 37.2. Marty
+      still uses compileSdk 36 with permission_handler 12.0.3 and Android
+      implementation 13.0.1. Upstream Android permission status no longer
+      distinguishes permanent denial. QR scanning already checks the request
+      result, while document capture still checks status before opening the
+      camera. Keep the locked combination until issue 25 qualifies the SDK,
+      permission flow, and Android build together.
+      https://pub.dev/packages/permission_handler/versions/13.1.1/changelog
+      https://pub.dev/packages/permission_handler_android/versions/14.2.1/changelog
   - package: flutter_secure_storage_web
     ecosystem: pub
     owner: ElevenID
@@ -22,5 +33,14 @@ dependencies:
     decision: replace
     advisories: []
     tracking-issue: https://github.com/ElevenID/marty-authenticator/issues/11
-    review-after: 2026-12-06
-    rationale: Re-reviewed 2026-11-29 against the pub.dev package API, the unchanged Authenticator manifest and lock, and upstream HEAD 10126973316682dd1bae779d86a91a501359b11b. Published stable remains 2.1.1. The manifest and lock now select hosted 2.1.1 with SHA-256 073a62b3aeb866ab4ce795f960413948e51e5a42a9b0c8333b6daf5bb3208a1c; no local override remains. The browser-only adapter wraps upstream WebCrypto with bounded namespace locks, encrypted-record checks and exact readback before retiring recognized legacy records; failures and unknown records are preserved without a plaintext fallback. Sixteen controlled migration cases and the historical JS/WASM browser execution at a41c4d4 remain separate evidence. Storage source and storage package pins are unchanged from that execution, but no current-head browser run or full wallet acceptance is inferred. Retain watch/replace and open issue 11 for applicable migration, artifact and release qualification described in docs/browser-storage.md and PR57. Re-review by December 6 or on a relevant upstream release.
+    review-after: 2026-12-26
+    rationale: >-
+      Re-reviewed 2026-12-12. Pub still publishes 2.1.1 as stable, with archive
+      SHA-256 073a62b3aeb866ab4ce795f960413948e51e5a42a9b0c8333b6daf5bb3208a1c.
+      The manifest and lock select that hosted package. The browser adapter
+      still wraps WebCrypto with namespace locking, encrypted-record checks,
+      and verified readback before retiring recognized legacy records.
+      The controlled migration cases and the historical JS and WASM browser
+      result at a41c4d4 remain recorded in docs/browser-storage.md. Keep issue
+      11 open for current-head browser migration and release qualification.
+      https://pub.dev/packages/flutter_secure_storage_web/versions/2.1.1/changelog
