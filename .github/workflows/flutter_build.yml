@@ -134,7 +134,7 @@ jobs:
 
   build_android_native:
     name: Android native (${{ matrix.abi }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -256,7 +256,7 @@ jobs:
     # A failed/skipped native matrix must fail this existing required context,
     # rather than leaving the dependent packaging check silently skipped.
     if: ${{ always() }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     env:
       CARGO_PROFILE_DEV_DEBUG: "0"

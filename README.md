@@ -1,6 +1,12 @@
-# pi-authenticator
+# Marty Authenticator
 
-OTP Authenticator App for privacyIDEA Authentication Server
+Marty Authenticator is an Android and iOS wallet and authenticator for the Marty
+Identity Platform. It builds on [privacyIDEA pi-authenticator](https://github.com/privacyidea/pi-authenticator)
+and supports both one-time passwords and OpenID for Verifiable Credentials workflows.
+
+- [Releases](https://github.com/ElevenID/marty-authenticator/releases) provide signed-source evidence and Android installers when release signing is enabled.
+- [Deep linking](docs/integrations/DEEP_LINKING.md) covers credential offers, presentation requests, and token imports.
+- [Development checks](docs/development-checks.md) describe the build and test requirements.
 
 ## Repository navigation
 
@@ -13,11 +19,11 @@ OTP Authenticator App for privacyIDEA Authentication Server
 | Platform projects | [android/](android/) · [ios/](ios/) · [macos/](macos/) · [web/](web/) |
 | Developer tooling and workspace | [scripts/](scripts/) · [Docker development ownership](docker/README.md) |
 
-The pi-authenticator currently support HOTP and TOTP (30 and 60 seconds) and also privacyIDEA's PUSH authentication. Supported hashing algorithms are SHA-1, SHA-256 and SHA-512.
-It also supports scanning qr codes that match the [Google Authenticator Key URI](https://github.com/google/google-authenticator/wiki/Key-Uri-Format) format.
+## Supported workflows
 
-**✨ New: Deep Linking & OID4VC Support**
-The app now supports comprehensive deep linking for seamless token imports and verifiable credential workflows. This includes support for OpenID for Verifiable Credentials (OID4VC) credential offers and presentation requests. See [Deep Linking Documentation](docs/integrations/DEEP_LINKING.md) for details.
+- HOTP and TOTP use SHA-1, SHA-256, or SHA-512. TOTP supports 30- and 60-second periods. Token QR codes use the [Key URI Format](https://github.com/google/google-authenticator/wiki/Key-Uri-Format).
+- privacyIDEA supports push authentication, with or without Firebase.
+- OpenID for Verifiable Credentials uses deep links for credential offers and presentation requests.
 
 Open Badges support requires **Open Badges 3.0**. The wallet no longer presents
 OB2 assertions as verifiable credentials or exposes OB2 issuance/verification
@@ -32,16 +38,15 @@ an empty registry is not a credential trust verdict. QR parsing alone does not
 establish issuer trust or credential compatibility. Offers with unknown
 compatibility remain available for explicit review and native acceptance.
 
-The App is best used with the [privacyIDEA Authentication Server](https://github.com/privacyidea/privacyidea), and runs on both Android and iOS.
-The pi-authenticator can also be configured to support PUSH authentication without Firebase.
+See the [privacyIDEA Authentication Server](https://github.com/privacyidea/privacyidea) for OTP and push enrollment.
 
-# Goals
+## Enrollment goals
 
 - provide a more secure way of enrollment as
   specified in our
   [smartphone concept](https://github.com/privacyidea/privacyidea/wiki/concept%3A-SmartphoneApp) as well as the [pushtoken](https://github.com/privacyidea/privacyidea/wiki/concept%3A-PushToken) with support for user-configured firebase projects
 
-# Development
+## Development
 
 For native wallet integration owners and adapter guidance, see
 [SpruceID integration](docs/spruceid-integration.md).
@@ -61,14 +66,14 @@ For serializing the model of this application (i.e., the tokens) we use generate
 
 Building a version of the app prior to `v4.0.0` requires an old version of flutter, this can be done by, e.g., `git checkout tags/1.22.6`.
 
-# Tests
+## Tests
 
 Tests are located under `test`. These can be run from within Android Studio, if the necessary plugins are installed or directly by running `flutter test` at the root of the project. For additional information please view the official [Flutter documentation](https://flutter.dev/docs/testing).
 
 Device integration testing remains unfinished; see the
 [development checks and coverage requirements](docs/development-checks.md).
 
-# Contribution
+## Contributing
 
 If you want to contribute to this repository you can view the current todos under the issues tab. Ideas and pull requests are much welcome.
 
