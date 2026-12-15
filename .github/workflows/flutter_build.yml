@@ -12,7 +12,50 @@ permissions:
   contents: read
 
 jobs:
+  mobile_scope:
+    name: Check mobile build inputs
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    outputs:
+      docs_only: ${{ steps.scope.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Identify an exact documentation-only PR
+        id: scope
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          read -r checked base head extra <<< "$(git rev-list --parents -n 1 HEAD)"
+          [[ "$checked" == "$GITHUB_SHA" && -n "$base" && "$base" == "$PR_BASE_SHA" &&
+             -n "$head" && "$head" == "$PR_HEAD_SHA" && -z "$extra" ]] || exit 0
+
+          changes="$RUNNER_TEMP/mobile-build-changes"
+          git diff --raw --no-renames -z "$base" "$checked" -- > "$changes"
+          [[ -s "$changes" ]] || exit 0
+          while IFS= read -r -d '' change; do
+            IFS= read -r -d '' path || exit 0
+            case "$change" in
+              ':100644 100644 '*|':000000 100644 '*|':100644 000000 '*) ;;
+              *) exit 0 ;;
+            esac
+            case "$path" in
+              README.md|CONTRIBUTING.md|CHANGELOG.md|docs/*.md) ;;
+              *) exit 0 ;;
+            esac
+          done < "$changes"
+          printf '%s\n' 'docs_only=true' >> "$GITHUB_OUTPUT"
+
   build_ios:
+    needs: mobile_scope
+    if: ${{ always() && !cancelled() && needs.mobile_scope.outputs.docs_only != 'true' }}
     name: (iOS configuration, unsigned)
     runs-on: macos-latest
     timeout-minutes: 15
@@ -44,6 +87,8 @@ jobs:
       - run: flutter build ios -t "lib/main_document.dart" --debug --flavor netknights --no-codesign --config-only
 
   smoke_ios:
+    needs: mobile_scope
+    if: ${{ always() && !cancelled() && needs.mobile_scope.outputs.docs_only != 'true' }}
     name: Installed wallet smoke (iOS simulator)
     runs-on: macos-latest
     timeout-minutes: 45
@@ -133,6 +178,8 @@ jobs:
           printf '%s\n' 'Installed wallet smoke command passed.'
 
   build_android_native:
+    needs: mobile_scope
+    if: ${{ always() && !cancelled() && needs.mobile_scope.outputs.docs_only != 'true' }}
     name: Android native (${{ matrix.abi }})
     runs-on: ubuntu-26.04
     timeout-minutes: 15
@@ -252,10 +299,10 @@ jobs:
 
   build_appbundle:
     name: (Android)
-    needs: build_android_native
+    needs: [mobile_scope, build_android_native]
     # A failed/skipped native matrix must fail this existing required context,
     # rather than leaving the dependent packaging check silently skipped.
-    if: ${{ always() }}
+    if: ${{ always() && !cancelled() && needs.mobile_scope.outputs.docs_only != 'true' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     env:
